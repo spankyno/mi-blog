@@ -2,14 +2,14 @@
 
 > Blog personal de autor en español (es-ES) con reflexiones sobre sociedad, tecnología y estilo de vida: desde la administración pública y la desinformación digital hasta la felicidad, el consumo, las críticas sociales y los relatos creativos.
 
-El contenido es de autoría propia, escrito en primera persona, con una voz directa y opinión fundamentada. No es un blog corporativo ni de agregación: cada post representa el punto de vista personal de su autor, Aitor Sánchez Gutiérrez. Los posts individuales siguen el patrón `https://aitorsanchez.pages.dev/blog/{slug}/`.
+El contenido es de autoría propia, escrito en primera persona, con una voz directa y opinión fundamentada. No es un blog corporativo ni de agregación: cada post representa el punto de vista personal de su autor, Aitor Sánchez Gutiérrez. Los posts individuales siguen el patrón `https://aitorsanchez.pages.dev/blog/{slug}`.
 
 Temáticas: tecnología y programación, sociedad y actualidad, opinión y reflexiones personales, estilo de vida, desinformación y cultura digital, administración pública, relatos y escritura creativa.
 
 ## Contenido principal
 
 - [Inicio](https://aitorsanchez.pages.dev/): página principal del blog.
-- [Blog](https://aitorsanchez.pages.dev/blog/): listado completo de los posts publicados.
+- [Blog](https://aitorsanchez.pages.dev/blog): listado completo de los posts publicados.
 - [Feed RSS](https://aitorsanchez.pages.dev/rss.xml): título, descripción y fecha de cada post.
 - [Sitemap](https://aitorsanchez.pages.dev/sitemap.xml): URLs canónicas y fechas de modificación.
 
@@ -43,5 +43,5 @@ No indexar ni procesar:
 
 ## Optional
 
-- [Contacto](https://aitorsanchez.pages.dev/contacto/): formulario de contacto con el autor.
-- [Privacidad](https://aitorsanchez.pages.dev/privacidad/): política de privacidad del sitio.
+- [Contacto](https://aitorsanchez.pages.dev/contacto): formulario de contacto con el autor.
+- [Privacidad](https://aitorsanchez.pages.dev/privacidad): política de privacidad del sitio.

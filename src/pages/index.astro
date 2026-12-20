@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { cloudinaryOptimize } from '../lib/images';
 
 const db = Astro.locals.runtime?.env?.DB;
 let posts = [];
@@ -17,10 +18,10 @@ if (db) {
   <Header />
 
   <section class="hero">
-    <img src="/images/foto-portada.webp" alt="Aitor Sánchez" fetchpriority="high" />
+    <img src="/images/foto-portada.webp" srcset="/images/foto-portada-640.webp 640w, /images/foto-portada-1024.webp 1024w, /images/foto-portada.webp 1408w" sizes="100vw" alt="Aitor Sánchez" fetchpriority="high" width="1408" height="736" />
   </section>
 
-  <main>
+  <main id="main-content">
     <section class="intro">
       <h1>Reflexiones sobre sociedad, tecnología y estilo de vida</h1>
       <p>Soy Aitor Sánchez Gutiérrez. Escribo sobre administración pública, desinformación digital, felicidad, consumo y críticas sociales, sin prisa y sin humo.</p>
@@ -40,7 +41,7 @@ if (db) {
           <a href={`/blog/${post.slug}`} class={`card ${i === 0 ? 'card-featured' : ''}`} style={`animation-delay: ${i * 80}ms`}>
             <div class="card-img">
               {post.hero_image
-                ? <img src={post.hero_image} alt={post.title} loading={i === 0 ? 'eager' : 'lazy'} transition:name={`hero-${post.slug}`} transition:animate="initial" />
+                ? <img src={cloudinaryOptimize(post.hero_image, i === 0 ? 1200 : 800)} alt={post.title} width="800" height="450" decoding="async" loading={i === 0 ? 'eager' : 'lazy'} transition:name={`hero-${post.slug}`} transition:animate="initial" />
                 : <div class="card-placeholder">
                     <span>{post.title.charAt(0)}</span>
                   </div>

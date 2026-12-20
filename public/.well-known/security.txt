@@ -1,0 +1,4 @@
+Contact: https://aitorsanchez.pages.dev/contacto
+Expires: 2027-06-30T23:59:59.000Z
+Preferred-Languages: es
+Canonical: https://aitorsanchez.pages.dev/.well-known/security.txt

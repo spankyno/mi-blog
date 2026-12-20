@@ -1,5 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
 import { defend, isDefenseExempt } from './lib/defense';
+import { trailingSlashRedirect } from './lib/urls';
 
 const JWT_COOKIE = 'panel_token';
 
@@ -114,6 +115,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // Solo las páginas con el editor necesitan unsafe-eval
   const isEditor = url.pathname === '/panel/nuevo' ||
                    url.pathname.startsWith('/panel/editar/');
+
+  // URL canónica sin barra final: /blog/ → /blog (301), salvo panel y API.
+  const canonicalRedirect = trailingSlashRedirect(url, context.request.method);
+  if (canonicalRedirect) {
+    return addSecurityHeaders(Response.redirect(canonicalRedirect, 301), false, false);
+  }
 
   // Defensa (listas, mantenimiento…). El panel y el webhook de Telegram quedan
   // siempre fuera para poder deshacer cualquier cambio. Sin consultas a D1/KV
