@@ -58,6 +58,12 @@ function addSecurityHeaders(response: Response, isPanel: boolean, isEditor: bool
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=()');
   headers.set('X-Robots-Tag', headers.get('X-Robots-Tag') ?? (isPanel ? 'noindex, nofollow' : 'index, follow'));
+  if (isPanel) {
+    // Panel y APIs del panel (incluida la exportación con datos personales):
+    // nunca en caché.
+    headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+    headers.set('Pragma', 'no-cache');
+  }
   const csp = isEditor ? CSP_EDITOR : (isPanel ? CSP_PANEL : CSP_PUBLIC);
   headers.set('Content-Security-Policy', csp);
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
@@ -120,6 +126,21 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
+  // CSRF uniforme en las APIs del panel: toda mutación con Origin debe
+  // venir del propio sitio. La cookie ya es SameSite=Strict; esto es
+  // defensa en profundidad y cubre también el login. Sin Origin (clientes
+  // no navegador) se deja pasar: la autenticación sigue mandando.
+  if (url.pathname.startsWith('/api/panel/') && !['GET', 'HEAD', 'OPTIONS'].includes(context.request.method)) {
+    const origin = context.request.headers.get('origin');
+    if (origin) {
+      let sameOrigin = false;
+      try { sameOrigin = new URL(origin).host === url.host; } catch { /* Origin inválido */ }
+      if (!sameOrigin) {
+        return addSecurityHeaders(new Response('Origen no permitido', { status: 403 }), true, false);
+      }
+    }
+  }
+
   // Excluir rutas XML — no necesitan cabeceras de seguridad web
   if (url.pathname === '/sitemap.xml' || url.pathname === '/rss.xml') {
     return next();
@@ -133,11 +154,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
       const secret = context.locals.runtime?.env?.JWT_SECRET;
 
       if (!secret) {
-        return new Response('Configuración de servidor incompleta (falta JWT_SECRET).', { status: 500 });
+        return addSecurityHeaders(new Response('Configuración de servidor incompleta (falta JWT_SECRET).', { status: 500 }), true, false);
       }
 
       if (!token || !await verifyJWT(token, secret)) {
-        return Response.redirect(new URL('/panel/login', context.request.url));
+        return addSecurityHeaders(Response.redirect(new URL('/panel/login', context.request.url)), true, false);
       }
     }
   }

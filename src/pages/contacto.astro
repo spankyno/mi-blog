@@ -8,8 +8,9 @@ const db = Astro.locals.runtime?.env?.DB;
 let aportaciones: any[] = [];
 
 if (db) {
+  // Solo mensajes revisados: nada se publica antes de pasar por el panel.
   const result = await db.prepare(
-    `SELECT nombre, asunto, comentario, fecha_hora, revisado FROM submissions ORDER BY fecha_hora DESC LIMIT 20`
+    `SELECT nombre, asunto, comentario, fecha_hora, revisado FROM submissions WHERE revisado = 1 ORDER BY fecha_hora DESC LIMIT 20`
   ).all();
   aportaciones = result.results ?? [];
 }
@@ -24,7 +25,7 @@ if (db) {
     <!-- Hero -->
     <section class="hero">
       <h1>Aitor's blog <span class="accent">Contacto</span></h1>
-      <p class="hero-desc">Este es un formulario de contacto oficial del blog. Puedes utilizar este espacio para dejar tus comentarios, sugerencias sobre los artículos o proponer nuevas colaboraciones. Tu mensaje será visible en el historial público para fomentar la transparencia y el diálogo con toda la comunidad del blog.</p>
+      <p class="hero-desc">Este es un formulario de contacto oficial del blog. Puedes utilizar este espacio para dejar tus comentarios, sugerencias sobre los artículos o proponer nuevas colaboraciones. Tras revisarlo, tu mensaje podrá aparecer en el historial público para fomentar la transparencia y el diálogo con toda la comunidad del blog.</p>
     </section>
 
     <!-- Contenido principal: perfil + formulario -->
@@ -107,12 +108,12 @@ if (db) {
       <div class="actividad-header">
         <div>
           <h2 class="actividad-title">Actividad reciente</h2>
-          <p class="actividad-subtitle">Últimas aportaciones y mensajes de la comunidad</p>
+          <p class="actividad-subtitle">Últimas aportaciones revisadas de la comunidad</p>
         </div>
         <span class="actividad-badge">{aportaciones.length} APORTACIONES</span>
       </div>
 
-      {aportaciones.length === 0 && <p class="actividad-empty">Todavía no hay aportaciones. ¡Sé el primero!</p>}
+      {aportaciones.length === 0 && <p class="actividad-empty">Todavía no hay aportaciones revisadas. ¡Sé el primero!</p>}
 
       {aportaciones.length > 0 && (
         <div class="actividad-table-wrap">
@@ -138,10 +139,7 @@ if (db) {
                   <td class="td-comentario">{a.comentario}</td>
                   <td class="td-fecha td-utc" data-utc={a.fecha_hora}>{a.fecha_hora?.split('T')[0] ?? '—'}</td>
                   <td>
-                    {a.revisado
-                      ? <span class="badge-revisado">● REVISADO</span>
-                      : <span class="badge-pendiente">● PENDIENTE</span>
-                    }
+<span class="badge-revisado">● REVISADO</span>
                   </td>
                 </tr>
               ))}
@@ -387,7 +385,6 @@ if (db) {
   html[data-theme='dark'] .badge-opinion { background: #451a03; color: #fde68a; }
   html[data-theme='dark'] .badge-colaboracion { background: #14532d; color: #86efac; }
   .badge-revisado { font-size: 0.75rem; font-weight: 600; color: #059669; white-space: nowrap; }
-  .badge-pendiente { font-size: 0.75rem; font-weight: 600; color: #d97706; white-space: nowrap; }
 
   @media (max-width: 640px) {
     .content-grid { grid-template-columns: 1fr; }

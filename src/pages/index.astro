@@ -21,6 +21,11 @@ if (db) {
   </section>
 
   <main>
+    <section class="intro">
+      <h1>Reflexiones sobre sociedad, tecnología y estilo de vida</h1>
+      <p>Soy Aitor Sánchez Gutiérrez. Escribo sobre administración pública, desinformación digital, felicidad, consumo y críticas sociales, sin prisa y sin humo.</p>
+    </section>
+
     <section class="posts-section">
       <div class="section-header">
         <div class="section-label">Últimas entradas</div>
@@ -76,10 +81,32 @@ if (db) {
     padding: 0 1.5rem 5rem;
   }
 
+  .intro {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-top: 3rem;
+  }
+  .intro h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 4.5vw, 2.9rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    max-width: 22ch;
+    color: var(--color-text);
+  }
+  .intro p {
+    margin-top: 1rem;
+    max-width: 62ch;
+    color: var(--color-muted);
+    font-size: 1.02rem;
+    line-height: 1.65;
+  }
+
   .posts-section {
     max-width: 1100px;
     margin: 0 auto;
-    padding-top: 3.5rem;
+    padding-top: 2.75rem;
   }
 
   .section-header {

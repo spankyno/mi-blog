@@ -5,6 +5,7 @@ import Footer from '../../components/Footer.astro';
 import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
 import { cloudinaryOptimize, cloudinaryOgImage } from '../../lib/images';
+import { metaDescription } from '../../lib/excerpt';
 import { sendTelegramVisita } from '../../lib/telegram';
 
 const { slug } = Astro.params;
@@ -18,7 +19,11 @@ if (db) {
   post = result;
 }
 
-if (!post) return Astro.redirect('/blog');
+if (!post) {
+  // 404 real con la página de error (antes redirigía a /blog: soft-404).
+  Astro.response.status = 404;
+  return Astro.rewrite('/404');
+}
 
 const contentHtml = sanitizeHtml(String(await marked(post.content ?? '')), {
   allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'h1', 'h2', 'h3', 'br']),
@@ -199,6 +204,11 @@ if (db) {
   postSiguiente = rSiguiente ?? null;
 }
 
+// Meta/OG/JSON-LD: descripción editorial si es suficiente; si es un
+// subtítulo corto o está vacía, extracto del contenido. El subtítulo
+// visible bajo el título no cambia.
+const seoDescription = metaDescription(post.description, post.content);
+
 const SITE_URL = 'https://aitorsanchez.pages.dev';
 const postUrl = `${SITE_URL}/blog/${slug}`;
 const ogImage = cloudinaryOgImage(post.title);
@@ -209,7 +219,7 @@ const shareEmail = `mailto:?subject=${encodeURIComponent(post.title)}&body=${enc
 ---
 <Base
   title={post.title}
-  description={post.description ?? undefined}
+  description={seoDescription}
   ogType="article"
   ogImage={ogImage}
   pubDate={post.pub_date}

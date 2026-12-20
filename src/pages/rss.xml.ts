@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { metaDescription } from '../lib/excerpt';
 
 const SITE_URL = 'https://aitorsanchez.pages.dev';
 const SITE_NAME = 'Aitor Sánchez Gutiérrez';
@@ -10,7 +11,7 @@ export const GET: APIRoute = async ({ locals }) => {
 
   if (db) {
     const result = await db.prepare(
-      `SELECT slug, title, description, pub_date FROM posts
+      `SELECT slug, title, description, substr(content, 1, 4000) AS content, pub_date FROM posts
        WHERE draft != 1 ORDER BY pub_date DESC LIMIT 50`
     ).all();
     posts = result.results ?? [];
@@ -21,7 +22,7 @@ export const GET: APIRoute = async ({ locals }) => {
       <title><![CDATA[${post.title}]]></title>
       <link>${SITE_URL}/blog/${post.slug}</link>
       <guid isPermaLink="true">${SITE_URL}/blog/${post.slug}</guid>
-      <description><![CDATA[${post.description ?? ''}]]></description>
+      <description><![CDATA[${metaDescription(post.description, post.content)}]]></description>
       <pubDate>${new Date(post.pub_date).toUTCString()}</pubDate>
     </item>`).join('');
 

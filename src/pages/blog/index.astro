@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { cloudinaryOptimize } from '../../lib/images';
+import { buildFtsQuery } from '../../lib/search';
 
 const db = Astro.locals.runtime?.env?.DB;
 
@@ -16,8 +17,11 @@ let total = 0;
 
 if (db) {
   if (q) {
-    const ftsQuery = q.replace(/["*]/g, ' ').trim();
+    // Consulta FTS segura: el texto libre nunca llega crudo a MATCH
+    // (antes «(», «AND» o «title:» devolvían un 500).
+    const ftsQuery = buildFtsQuery(q);
 
+    if (ftsQuery) try {
     const countResult = await db.prepare(
       `SELECT COUNT(*) as n
        FROM posts_fts
@@ -37,6 +41,11 @@ if (db) {
        LIMIT ? OFFSET ?`
     ).bind(ftsQuery, PER_PAGE, offset).all();
     posts = result.results ?? [];
+    } catch {
+      // Ante cualquier error de búsqueda: sin resultados, nunca un 500.
+      total = 0;
+      posts = [];
+    }
   } else {
     const countResult = await db.prepare(
       `SELECT COUNT(*) as n FROM posts WHERE draft != 1`
@@ -61,7 +70,7 @@ function pageUrl(p: number) {
   return `/blog${qs ? '?' + qs : ''}`;
 }
 ---
-<Base title="Blog — Aitor Sánchez">
+<Base title="Blog">
   <Header />
 
   <section class="blog-hero">
@@ -70,6 +79,7 @@ function pageUrl(p: number) {
 
   <main>
     <div class="blog-header">
+      <h1 class="blog-title">Blog</h1>
       <form method="GET" action="/blog" class="search-form" id="search-form">
         <input
           type="search"
@@ -180,10 +190,18 @@ function pageUrl(p: number) {
     margin: 0 auto;
     padding: 0 1.5rem 4rem;
   }
+  .blog-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--color-text);
+  }
   .blog-header {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
     gap: 1.5rem;
     margin: 1.5rem 0 1.5rem;
     flex-wrap: wrap;
