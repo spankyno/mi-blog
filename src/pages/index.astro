@@ -22,9 +22,12 @@ if (db) {
   </section>
 
   <main id="main-content">
-    <section class="intro">
-      <h1>Reflexiones sobre sociedad, tecnología y estilo de vida</h1>
-      <p>Soy Aitor Sánchez Gutiérrez. Escribo sobre administración pública, desinformación digital, felicidad, consumo y críticas sociales, sin prisa y sin humo.</p>
+    <section class="intro" aria-label="Presentación">
+      <p class="intro-name">Soy Aitor Sánchez Gutiérrez</p>
+      <div class="intro-copy">
+        <h1>Esto son reflexiones sin filtro sobre una sociedad que prefiere no mirar:</h1>
+        <p class="intro-topics">Desinformación <span aria-hidden="true">·</span> crítica social <span aria-hidden="true">·</span> tecnología <span aria-hidden="true">·</span> poder <span aria-hidden="true">·</span> consumo</p>
+      </div>
     </section>
 
     <section class="posts-section">
@@ -83,25 +86,73 @@ if (db) {
   }
 
   .intro {
+    --intro-gold: #8a6d1f;
     max-width: 1100px;
     margin: 0 auto;
-    padding-top: 3rem;
+    padding: 2.4rem 0 2.1rem;
+    display: grid;
+    grid-template-columns: minmax(190px, 0.72fr) minmax(0, 1.7fr);
+    gap: clamp(1.5rem, 5vw, 4.5rem);
+    align-items: start;
+    border-bottom: 1px solid var(--color-border);
+  }
+  html[data-theme='dark'] .intro {
+    --intro-gold: #d3ae55;
+  }
+  .intro-name {
+    position: relative;
+    padding-top: 1rem;
+    color: var(--color-text);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.6;
+    text-transform: uppercase;
+  }
+  .intro-name::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2.75rem;
+    height: 2px;
+    background: var(--intro-gold);
+  }
+  .intro-copy {
+    max-width: 760px;
   }
   .intro h1 {
     font-family: var(--font-display);
-    font-size: clamp(1.9rem, 4.5vw, 2.9rem);
+    font-size: clamp(1.55rem, 3vw, 2.15rem);
     font-weight: 400;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-    max-width: 22ch;
+    letter-spacing: -0.018em;
+    line-height: 1.28;
+    max-width: 34ch;
     color: var(--color-text);
+    text-wrap: balance;
   }
-  .intro p {
-    margin-top: 1rem;
-    max-width: 62ch;
+  .intro-topics {
+    margin-top: 1.05rem;
     color: var(--color-muted);
-    font-size: 1.02rem;
+    font-size: 0.94rem;
+    font-weight: 500;
+    letter-spacing: 0.015em;
     line-height: 1.65;
+  }
+  .intro-topics span {
+    color: var(--intro-gold);
+    font-weight: 700;
+    padding: 0 0.18rem;
+  }
+  @media (max-width: 720px) {
+    .intro {
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+      padding: 2rem 0 1.8rem;
+    }
+    .intro h1 {
+      font-size: clamp(1.45rem, 7vw, 1.85rem);
+    }
   }
 
   .posts-section {
