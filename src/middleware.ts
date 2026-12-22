@@ -4,12 +4,13 @@ import { trailingSlashRedirect } from './lib/urls';
 
 const JWT_COOKIE = 'panel_token';
 
-// CSP para la web pública
+// CSP para la web pública: GA4 y Turnstile (contacto). Sin Toast UI
+// (solo editor) y sin Google Fonts (fuentes autoalojadas en /fonts/).
 const CSP_PUBLIC = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://uicdn.toast.com https://challenges.cloudflare.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://uicdn.toast.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
   "img-src 'self' data: blob: https://res.cloudinary.com https://i.imgur.com https://raw.githubusercontent.com https://www.google-analytics.com https://analytics.google.com",
   "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://challenges.cloudflare.com",
   "frame-src https://challenges.cloudflare.com",
@@ -20,14 +21,15 @@ const CSP_PUBLIC = [
   "upgrade-insecure-requests",
 ].join('; ');
 
-// CSP para el panel general (sin editor) — sin unsafe-eval
+// CSP para el panel general (sin editor) — sin unsafe-eval, sin GA
+// (Base.astro no lo carga en el panel) y sin Toast UI.
 const CSP_PANEL = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://uicdn.toast.com https://www.googletagmanager.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://uicdn.toast.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
   "img-src 'self' data: blob: https://res.cloudinary.com https://i.imgur.com https://raw.githubusercontent.com",
-  "connect-src 'self' https://www.google-analytics.com https://analytics.google.com",
+  "connect-src 'self'",
   "frame-src 'none'",
   "frame-ancestors 'none'",
   "object-src 'none'",
@@ -39,11 +41,11 @@ const CSP_PANEL = [
 // Solo aplica a /panel/nuevo y /panel/editar/*
 const CSP_EDITOR = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://uicdn.toast.com https://www.googletagmanager.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://uicdn.toast.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://uicdn.toast.com",
+  "style-src 'self' 'unsafe-inline' https://uicdn.toast.com",
+  "font-src 'self'",
   "img-src 'self' data: blob: https://res.cloudinary.com https://i.imgur.com https://raw.githubusercontent.com",
-  "connect-src 'self' https://www.google-analytics.com https://analytics.google.com",
+  "connect-src 'self'",
   "frame-src 'none'",
   "frame-ancestors 'none'",
   "object-src 'none'",
